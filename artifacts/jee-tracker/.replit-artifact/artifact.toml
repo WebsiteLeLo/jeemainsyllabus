@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "JEE Mains Syllabus Tracker"
+version = "1.0.0"
+id = "artifacts/jee-tracker"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24028
+
+[services.development]
+run = "pnpm --filter @workspace/jee-tracker run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/jee-tracker", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/jee-tracker/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24028"
+BASE_PATH = "/"
