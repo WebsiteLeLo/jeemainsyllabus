@@ -1,6 +1,6 @@
-# [Project name]
+# JEE.TRACK — Precision Syllabus Tracker
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A full-stack JEE Mains preparation tracker that lets students track their progress across all 333 topics in Mathematics, Physics, and Chemistry.
 
 ## Run & Operate
 
