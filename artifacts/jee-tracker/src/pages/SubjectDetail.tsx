@@ -13,7 +13,6 @@ export default function SubjectDetail({ params }: { params: { id: string } }) {
   const subject = syllabus.find(s => s.id === subjectId);
   const { completedIds, toggleTopic, markUnit } = useProgress();
 
-  // Keep track of which collapsibles are open
   const [openUnits, setOpenUnits] = useState<Record<string, boolean>>({});
 
   if (!subject) {
@@ -40,10 +39,10 @@ export default function SubjectDetail({ params }: { params: { id: string } }) {
   if (subject.id === "chemistry") indicatorColor = "bg-subject-chemistry";
 
   return (
-    <div className="space-y-8 animate-in fade-in zoom-in-95 duration-300">
+    <div className="space-y-6 md:space-y-8 animate-in fade-in zoom-in-95 duration-300">
       <header className="space-y-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">{subject.name}</h1>
+          <h1 className="text-2xl md:text-3xl font-bold tracking-tight">{subject.name}</h1>
           <p className="text-muted-foreground mt-1 font-mono text-sm uppercase tracking-wider">
             {subject.units.length} Units • {subjectTotal} Topics
           </p>
@@ -55,7 +54,7 @@ export default function SubjectDetail({ params }: { params: { id: string } }) {
         </div>
       </header>
 
-      <div className="space-y-4">
+      <div className="space-y-3">
         {subject.units.map(unit => {
           const unitTotal = unit.topics.length;
           const unitCompleted = unit.topics.filter(t => completedIds.has(t.id)).length;
@@ -70,43 +69,62 @@ export default function SubjectDetail({ params }: { params: { id: string } }) {
               onOpenChange={() => toggleUnit(unit.id)}
             >
               <Card className={`border transition-colors duration-200 ${isComplete ? 'border-primary/50 bg-primary/5' : 'border-border/50'}`}>
-                <div className="flex items-center justify-between p-4">
-                  <CollapsibleTrigger asChild>
-                    <div className="flex-1 flex items-center gap-4 cursor-pointer group select-none">
-                      <div className={`w-8 h-8 rounded flex items-center justify-center font-mono text-sm font-bold transition-colors ${isComplete ? indicatorColor + ' text-white' : 'bg-secondary text-secondary-foreground group-hover:bg-secondary/80'}`}>
-                        {unit.number}
-                      </div>
-                      <div className="flex-1">
-                        <h3 className="font-semibold text-base flex items-center gap-2">
-                          {unit.name}
-                          {isComplete && <CheckCircle2 className={`w-4 h-4 ${indicatorColor.replace('bg-', 'text-')}`} />}
+                {/* Unit header — stacks on very small screens */}
+                <div className="p-3 md:p-4">
+                  <div className="flex items-start gap-3">
+                    {/* Unit number badge */}
+                    <div className={`w-8 h-8 rounded flex items-center justify-center font-mono text-sm font-bold shrink-0 transition-colors ${isComplete ? indicatorColor + ' text-white' : 'bg-secondary text-secondary-foreground'}`}>
+                      {unit.number}
+                    </div>
+
+                    {/* Unit name + progress — fills remaining space */}
+                    <CollapsibleTrigger asChild>
+                      <div className="flex-1 min-w-0 cursor-pointer select-none group">
+                        <h3 className="font-semibold text-sm md:text-base flex items-center gap-2 leading-snug">
+                          <span className="truncate">{unit.name}</span>
+                          {isComplete && <CheckCircle2 className={`w-4 h-4 shrink-0 ${indicatorColor.replace('bg-', 'text-')}`} />}
                         </h3>
-                        <div className="flex items-center gap-3 mt-1">
-                          <Progress value={unitPct} indicatorClassName={indicatorColor} className="h-1.5 w-32" />
-                          <span className="text-xs text-muted-foreground font-mono">{unitCompleted}/{unitTotal}</span>
+                        <div className="flex items-center gap-2 mt-1.5">
+                          <Progress value={unitPct} indicatorClassName={indicatorColor} className="h-1.5 flex-1 max-w-[8rem] md:max-w-[10rem]" />
+                          <span className="text-xs text-muted-foreground font-mono whitespace-nowrap">{unitCompleted}/{unitTotal}</span>
                         </div>
                       </div>
-                    </div>
-                  </CollapsibleTrigger>
-                  
-                  <div className="flex items-center gap-2 pl-4 border-l border-border/50 ml-4">
-                    <Button 
-                      variant="ghost" 
-                      size="sm" 
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        markUnit(unit.topics.map(t => t.id));
-                      }}
-                      disabled={isComplete}
-                      className="text-xs font-mono"
-                    >
-                      MARK ALL
-                    </Button>
-                    <CollapsibleTrigger asChild>
-                      <Button variant="ghost" size="icon" className="w-8 h-8">
-                        <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
-                      </Button>
                     </CollapsibleTrigger>
+
+                    {/* Actions */}
+                    <div className="flex items-center gap-1 shrink-0">
+                      <Button 
+                        variant="ghost" 
+                        size="sm" 
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          markUnit(unit.topics.map(t => t.id));
+                        }}
+                        disabled={isComplete}
+                        className="text-xs font-mono h-8 px-2 hidden sm:flex"
+                      >
+                        MARK ALL
+                      </Button>
+                      {/* On mobile: small icon-only mark-all */}
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          markUnit(unit.topics.map(t => t.id));
+                        }}
+                        disabled={isComplete}
+                        className="w-7 h-7 sm:hidden"
+                        title="Mark all done"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                      </Button>
+                      <CollapsibleTrigger asChild>
+                        <Button variant="ghost" size="icon" className="w-8 h-8">
+                          <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+                        </Button>
+                      </CollapsibleTrigger>
+                    </div>
                   </div>
                 </div>
 
@@ -117,14 +135,14 @@ export default function SubjectDetail({ params }: { params: { id: string } }) {
                       return (
                         <label 
                           key={topic.id} 
-                          className="flex items-start gap-3 p-3 rounded-md hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer transition-colors"
+                          className="flex items-start gap-3 p-2.5 md:p-3 rounded-md hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer transition-colors"
                         >
                           <Checkbox 
                             checked={isChecked}
                             onCheckedChange={() => toggleTopic(topic.id)}
-                            className="mt-0.5"
+                            className="mt-0.5 shrink-0"
                           />
-                          <div className={`text-sm leading-tight transition-colors ${isChecked ? 'text-muted-foreground line-through' : 'text-foreground'}`}>
+                          <div className={`text-sm leading-snug transition-colors ${isChecked ? 'text-muted-foreground line-through' : 'text-foreground'}`}>
                             <span className="font-mono text-xs opacity-50 mr-2">{unit.number}.{index + 1}</span>
                             {topic.name}
                           </div>
